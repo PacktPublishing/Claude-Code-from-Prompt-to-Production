@@ -1,0 +1,16 @@
+{
+  "name": "taskflow",
+  "version": "0.1.0",
+  "description": "Command-line task manager",
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "start": "tsx src/index.ts",
+    "dev": "tsx watch src/index.ts"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.0",
+    "tsx": "^4.7.0",
+    "@types/node": "^22.0.0"
+  }
+}

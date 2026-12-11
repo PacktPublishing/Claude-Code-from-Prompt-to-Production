@@ -1,0 +1,46 @@
+name: Issue to PR
+
+on:
+  issues:
+    types: [labeled]
+
+jobs:
+  implement:
+    if: github.event.label.name == 'claude'
+    name: Implement Issue
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          claude_args: |
+            --max-turns 30
+            --allowedTools "Read,Edit,Write,Bash(npm test),Bash(npm run lint),Bash(git:*),Bash(gh issue view:*),Bash(gh pr create:*)"
+          prompt: |
+            Read issue #${{ github.event.issue.number }} in this repository.
+            Implement what it describes following the project standards:
+            - TypeScript strict
+            - Tests with Vitest
+            - Functional React components
+            - RESTful API with Express
+
+            Steps:
+            1. Understand what the issue asks for
+            2. Create a branch feat/issue-${{ github.event.issue.number }}
+            3. Implement the necessary changes
+            4. Add tests
+            5. Open a PR linking the issue

@@ -1,0 +1,16 @@
+# Secrets
+.env
+.env.local
+.env.production
+*.pem
+*.key
+
+# Data
+data/
+*.db
+
+# Dependencies
+node_modules/
+
+# Build output
+dist/

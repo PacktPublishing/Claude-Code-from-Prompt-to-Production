@@ -1,0 +1,42 @@
+name: PR Review
+
+on:
+  pull_request:
+    types: [opened, synchronize]
+
+jobs:
+  review:
+    name: Claude Code Review
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          track_progress: true
+          claude_args: |
+            --max-turns 15
+            --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*)"
+          prompt: |
+            REPO: ${{ github.repository }}
+            PR NUMBER: ${{ github.event.pull_request.number }}
+
+            You are an experienced code reviewer. Review this PR analyzing:
+
+            ## Review Checklist
+            1. **Quality**: Is the code clean, readable, and well organized?
+            2. **Bugs**: Any potential bugs or unhandled edge cases?
+            3. **Security**: Vulnerabilities like SQL injection, XSS, exposed sensitive data?
+            4. **Performance**: Unnecessary queries, inefficient loops, memory leaks?
+            5. **Types**: Is TypeScript being used correctly? Any unnecessary `any`?
+            6. **Tests**: Do the changes have adequate test coverage?
+
+            Be constructive. For each issue, suggest the fix.
+            Use inline comment format whenever possible.
